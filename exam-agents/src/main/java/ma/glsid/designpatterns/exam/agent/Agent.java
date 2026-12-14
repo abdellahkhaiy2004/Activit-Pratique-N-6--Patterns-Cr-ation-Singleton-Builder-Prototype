@@ -6,11 +6,22 @@ import java.util.List;
 import java.util.Objects;
 
 import ma.glsid.designpatterns.exam.model.Transaction;
+import ma.glsid.designpatterns.exam.observer.AgentEvent;
+import ma.glsid.designpatterns.exam.observer.AgentObserver;
+import ma.glsid.designpatterns.exam.strategy.DefaultStrategy;
+import ma.glsid.designpatterns.exam.strategy.NotificationStrategy;
 
-/** Agent identifié par son nom et responsable de ses transactions. */
+/**
+ * Agent identifié par son nom.
+ * Il est à la fois sujet observé (il notifie ses abonnés à chaque nouvelle
+ * transaction) et observateur (il traite les notifications des autres agents
+ * via la stratégie courante).
+ */
 public class Agent implements AgentService {
     private final String name;
     private final List<Transaction> transactions = new ArrayList<Transaction>();
+    private final List<AgentObserver> observers = new ArrayList<AgentObserver>();
+    private NotificationStrategy strategy = new DefaultStrategy();
 
     public Agent(String name) {
         if (name == null || name.trim().isEmpty()) {
@@ -27,6 +38,7 @@ public class Agent implements AgentService {
     @Override
     public void addTransaction(Transaction transaction) {
         transactions.add(Objects.requireNonNull(transaction, "La transaction est obligatoire"));
+        notifyObservers(new AgentEvent(name, transaction));
     }
 
     @Override
@@ -34,9 +46,52 @@ public class Agent implements AgentService {
         return Collections.unmodifiableList(transactions);
     }
 
+    /** Souscription : l'agent courant devient observateur de l'autre agent. */
+    @Override
+    public void subscribeTo(AgentService other) {
+        Objects.requireNonNull(other, "L'agent observé est obligatoire").addObserver(this);
+        System.out.println(name + " s'est abonné à " + other.getName());
+    }
+
+    @Override
+    public void addObserver(AgentObserver observer) {
+        Objects.requireNonNull(observer, "L'observateur est obligatoire");
+        if (observer != this && !observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    @Override
+    public void removeObserver(AgentObserver observer) {
+        observers.remove(observer);
+    }
+
+    private void notifyObservers(AgentEvent event) {
+        for (AgentObserver observer : new ArrayList<AgentObserver>(observers)) {
+            observer.update(event);
+        }
+    }
+
+    /** Traitement d'une notification : délégué à la stratégie courante. */
+    @Override
+    public void update(AgentEvent event) {
+        strategy.handle(name, event);
+    }
+
+    @Override
+    public void setStrategy(NotificationStrategy strategy) {
+        this.strategy = Objects.requireNonNull(strategy, "La stratégie ne peut pas être null");
+        System.out.println(name + " utilise désormais la " + strategy.describe());
+    }
+
+    @Override
+    public NotificationStrategy getStrategy() {
+        return strategy;
+    }
+
     @Override
     public void display() {
-        System.out.println("Agent " + name);
+        System.out.println("Agent " + name + " (" + strategy.describe() + ")");
         if (transactions.isEmpty()) {
             System.out.println("   aucune transaction");
             return;

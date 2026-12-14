@@ -103,8 +103,8 @@ public class Agent implements AgentService {
 
     /**
      * Transaction au montant le plus élevé.
-     * Le parcours est volontairement ralenti pour rendre visible, plus tard,
-     * l'effet du cache posé par l'aspect technique.
+     * Le parcours est volontairement ralenti pour rendre visible l'effet du
+     * cache posé par l'aspect technique.
      */
     @Override
     public Transaction getBiggestTransaction() {
@@ -116,6 +116,17 @@ public class Agent implements AgentService {
             }
         }
         return biggest;
+    }
+
+    /** Prototype : nouvel agent qui repart d'une copie des transactions. */
+    @Override
+    public Agent duplicate(String newName) {
+        Agent copy = new Agent(newName);
+        for (Transaction transaction : transactions) {
+            copy.transactions.add(transaction.copy());
+        }
+        copy.strategy = strategy;
+        return copy;
     }
 
     private static void pause() {

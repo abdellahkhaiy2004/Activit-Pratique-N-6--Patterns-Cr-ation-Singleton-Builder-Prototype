@@ -7,7 +7,11 @@ import ma.glsid.designpatterns.exam.observer.AgentObservable;
 import ma.glsid.designpatterns.exam.observer.AgentObserver;
 import ma.glsid.designpatterns.exam.strategy.NotificationStrategy;
 
-/** Contrat de l'agent, manipulé par le reste de l'application. */
+/**
+ * Contrat de l'agent.
+ * Les aspects techniques sont tissés autour de cette interface, le conteneur
+ * ne manipule donc jamais l'implémentation directement.
+ */
 public interface AgentService extends AgentObserver, AgentObservable {
 
     String getName();
@@ -25,4 +29,6 @@ public interface AgentService extends AgentObserver, AgentObservable {
     void display();
 
     Transaction getBiggestTransaction();
+
+    Agent duplicate(String newName);
 }

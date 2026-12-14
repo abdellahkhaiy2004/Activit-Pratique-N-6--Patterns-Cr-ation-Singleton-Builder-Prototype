@@ -5,6 +5,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+import ma.glsid.designpatterns.exam.aop.Cachable;
+import ma.glsid.designpatterns.exam.aop.Log;
+import ma.glsid.designpatterns.exam.aop.SecuredBy;
 import ma.glsid.designpatterns.exam.model.Transaction;
 import ma.glsid.designpatterns.exam.observer.AgentEvent;
 import ma.glsid.designpatterns.exam.observer.AgentObserver;
@@ -35,6 +38,8 @@ public class Agent implements AgentService {
         return name;
     }
 
+    @Log
+    @SecuredBy(roles = {"TRADER", "ADMIN"})
     @Override
     public void addTransaction(Transaction transaction) {
         transactions.add(Objects.requireNonNull(transaction, "La transaction est obligatoire"));
@@ -89,6 +94,7 @@ public class Agent implements AgentService {
         return strategy;
     }
 
+    @Log
     @Override
     public void display() {
         System.out.println("Agent " + name + " (" + strategy.describe() + ")");
@@ -106,6 +112,8 @@ public class Agent implements AgentService {
      * Le parcours est volontairement ralenti pour rendre visible l'effet du
      * cache posé par l'aspect technique.
      */
+    @Log
+    @Cachable
     @Override
     public Transaction getBiggestTransaction() {
         pause();

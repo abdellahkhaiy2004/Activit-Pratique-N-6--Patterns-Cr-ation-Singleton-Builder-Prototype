@@ -6,8 +6,8 @@ import java.util.Objects;
 
 /**
  * Transaction immuable.
- * La création passe obligatoirement par le Builder, de manière à ne jamais
- * exposer un objet à moitié construit.
+ * La création passe obligatoirement par le Builder et la duplication par le
+ * Prototype, de manière à ne jamais exposer un objet à moitié construit.
  */
 public final class Transaction {
     private final String id;
@@ -46,6 +46,20 @@ public final class Transaction {
     /** Montant signé : positif pour une vente, négatif pour un achat. */
     public double getSignedMontant() {
         return type == TransactionType.VENTE ? montant : -montant;
+    }
+
+    /** Prototype : copie conforme de la transaction courante. */
+    public Transaction copy() {
+        return toBuilder().build();
+    }
+
+    /** Prototype paramétrable : repart des valeurs courantes puis les ajuste. */
+    public Builder toBuilder() {
+        return new Builder()
+                .id(id)
+                .date(date)
+                .montant(montant)
+                .type(type);
     }
 
     @Override
